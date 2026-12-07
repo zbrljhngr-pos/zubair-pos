@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zubair Publications POS</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 50;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .topbar small { display: block; font-size: 11px; opacity: 0.9; }
+    .user-pill {
+      background: rgba(255,255,255,0.18); padding: 6px 10px; border-radius: 20px;
+      font-size: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    /* Login Screen */
+    #loginScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 200;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .login-box {
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center;
+    }
+    .login-box h2 { margin: 0 0 6px; color: var(--primary-dark); }
+    .login-box p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .google-btn {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    }
+    .account-list { margin-top: 14px; text-align: right; display: none; }
+    .account-item {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; background: #f8fafc;
+    }
+    .account-item:hover { border-color: var(--primary); background: #f0fdfa; }
+
+    /* Container & Cards */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .action-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700;
+      font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Category Grid */
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cat-card {
+      background: var(--card); border-radius: 14px; padding: 18px 14px;
+      border: 1px solid var(--border); text-align: center; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04); transition: transform 0.1s;
+    }
+    .cat-card:active { transform: scale(0.98); }
+    .cat-card .icon { font-size: 28px; margin-bottom: 6px; }
+    .cat-card .title { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+    .cat-card .count { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Items List inside Category */
+    .item-card {
+      background: var(--card); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      border: 1px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center; gap: 10px;
+    }
+    .item-info h4 { margin: 0 0 4px; font-size: 15px; }
+    .item-info .rate { font-size: 13px; color: var(--primary); font-weight: 700; }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .qty-input {
+      width: 58px; height: 34px; text-align: center; border: 1px solid var(--primary);
+      border-radius: 8px; font-size: 15px; font-weight: 700; direction: ltr;
+    }
+
+    /* Bill Summary */
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: #f8fafc; font-weight: 700; }
+
+    /* Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      padding: 6px 12px; border-radius: 20px; border: 1px solid var(--primary);
+      background: #f0fdfa; color: var(--primary-dark); font-size: 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .chip.selected { background: var(--primary); color: #fff; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-btn {
+      flex: 1; padding: 10px 4px; border: none; background: none;
+      font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn.active { color: var(--primary); background: #f0fdfa; }
+    .badge {
+      background: var(--danger); color: #fff; border-radius: 10px;
+      padding: 1px 6px; font-size: 10px; margin-right: 4px;
+    }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 150;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal.open { display: flex; }
+    .modal-body {
+      background: #fff; width: 100%; max-width: 460px; border-radius: 16px;
+      padding: 18px; max-height: 90vh; overflow-y: auto;
+    }
+    .receipt-preview-img {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      margin: 10px 0; display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2>ZUBAIR PUBLICATIONS</h2>
+      <p>T-1, Gau Shala, Bund Road, Lahore</p>
+      <button class="google-btn" onclick="toggleAccountPicker()">
+        <span>🔵</span>
+        <span>Google / Gmail سے لاگ ان کریں</span>
+      </button>
+
+      <div id="accountListBox" class="account-list">
+        <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:var(--muted);">محفوظ جی میل اکاؤنٹ منتخب کریں:</div>
+        <div id="savedAccountsContainer"></div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <input type="email" id="newEmailInput" class="form-control" placeholder="نئی Gmail لکھیں..." style="direction:ltr;" />
+          <button class="btn btn-primary btn-sm" onclick="addAndLoginEmail()">شامل کریں</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <div class="topbar">
+    <div>
+      <h1>ZUBAIR PUBLICATIONS</h1>
+      <small>T-1, Gau Shala, Bund Road, Lahore</small>
+    </div>
+    <div class="user-pill" id="activeUserPill" onclick="logoutUser()">اکاؤنٹ تبدیل کریں</div>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: HOME (Categories First) -->
+    <div id="tabHome" class="section active">
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="openAddItemModal()">+ نیا آئٹم</button>
+        <button class="btn btn-outline" id="backToCatsBtn" style="display:none;" onclick="showCategories()">⬅ تمام کیٹیگریز</button>
+      </div>
+
+      <div id="categoriesView" class="cat-grid"></div>
+      <div id="categoryItemsView" style="display:none;"></div>
+    </div>
+
+    <!-- TAB 2: CURRENT BILL -->
+    <div id="tabBill" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;">موجودہ بل بنائیں</h3>
+        <div class="form-group">
+          <label>پارٹی / کسٹمر منتخب کریں</label>
+          <select id="billPartySelect" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>ادائیگی کی قسم</label>
+          <select id="billPaymentType" class="form-control">
+            <option value="نقد (Cash)">نقد (Cash)</option>
+            <option value="ادھار (Credit / کھاتہ)">ادھار (Credit / کھاتہ)</option>
+            <option value="آن لائن / بینک">آن لائن / بینک</option>
+          </select>
+        </div>
+        <div id="bhattiRuleNotice" style="display:none; background:#fef3c7; color:#92400e; padding:8px 10px; border-radius:8px; font-size:12px; margin-bottom:10px;">
+          <strong>بھٹی برادران اصول:</strong> اس بل کی اصل رقم بھائی کو جائے گی اور منافع (Profit) کا 50% زبیر کو ملے گا۔
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>آئٹم</th>
+                <th>مقدار</th>
+                <th>ریٹ</th>
+                <th>رقم</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cartTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:18px; font-weight:800;">
+          <span>کل رقم (Total):</span>
+          <span id="cartTotalDisplay">Rs. 0</span>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+          <button class="btn btn-success" style="flex:1;" onclick="saveAndGenerateReceipt()">بل محفوظ کریں اور PNG رسید بنائیں</button>
+          <button class="btn btn-danger btn-sm" onclick="clearCart()">بل صاف کریں</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SAVED BILLS (Date-wise) -->
+    <div id="tabHistory" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;">محفوظ شدہ پرانے بلز (تاریخ وار)</h3>
+        <div id="savedBillsContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PARTY LEDGER (کھاتہ) -->
+    <div id="tabLedger" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;">ہول سیل پارٹیز کھاتہ</h3>
+        <div class="form-group" style="display:flex; gap:6px;">
+          <input type="text" id="newPartyName" class="form-control" placeholder="نئی پارٹی کا نام لکھیں..." />
+          <button class="btn btn-primary btn-sm" onclick="addNewParty()">شامل کریں</button>
+        </div>
+        <div id="ledgerContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('tabHome', this)">🏠<span>ہوم / کیٹیگری</span></button>
+    <button class="nav-btn" onclick="switchTab('tabBill', this)">🧾<span>موجودہ بل <span id="cartBadge" class="badge">0</span></span></button>
+    <button class="nav-btn" onclick="switchTab('tabHistory', this)">📅<span>پرانے بلز</span></button>
+    <button class="nav-btn" onclick="switchTab('tabLedger', this)">📒<span>پارٹی کھاتہ</span></button>
+  </div>
+
+  <!-- Add New Item Modal -->
+  <div id="addItemModal" class="modal">
+    <div class="modal-body">
+      <h3 style="margin-top:0;">نیا آئٹم شامل کریں</h3>
+      <div class="form-group">
+        <label>کیٹیگری منتخب کریں (تمام کیٹیگریز):</label>
+        <div id="categoryChips" class="chips"></div>
+        <select id="itemCategorySelect" class="form-control" onchange="syncChipFromSelect()">
+          <option value="">-- کیٹیگری منتخب کریں --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>یا نئی کیٹیگری کا نام لکھیں (اختیاری):</label>
+        <input type="text" id="customCategoryInput" class="form-control" placeholder="مثلاً: سٹیشنری / خاص بورڈ" />
+      </div>
+      <div class="form-group">
+        <label>آئٹم کا نام:</label>
+        <input type="text" id="newItemName" class="form-control" placeholder="مثلاً: وائٹ بورڈ 2x3 چائنہ پلائی" />
+      </div>
+      <div class="form-group">
+        <label>فروخت ریٹ (Sale Rate - Rs):</label>
+        <input type="number" id="newItemRate" class="form-control" placeholder="مثلاً: 850" style="direction:ltr;" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeModal('addItemModal')">بند کریں</button>
+        <button class="btn btn-primary" onclick="saveNewItem()">آئٹم محفوظ کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNG Receipt Modal -->
+  <div id="receiptModal" class="modal">
+    <div class="modal-body" style="text-align:center;">
+      <h3 style="margin-top:0; color:var(--primary-dark);">رسید تیار ہے (PNG)</h3>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+        نیچے دیے گئے بٹنوں سے ڈاؤن لوڈ/شیئر کریں یا تصویر پر انگلی دبا کر رکھیں (Save Image)۔
+      </p>
+      <img id="receiptImgPreview" class="receipt-preview-img" alt="Receipt PNG" />
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" style="justify-content:center;" onclick="downloadReceiptPNG()">⬇️ رسید PNG ڈاؤن لوڈ کریں</button>
+        <button class="btn btn-accent" style="justify-content:center;" onclick="shareReceiptPNG()">📤 شیئر / گیلری میں محفوظ کریں</button>
+        <button class="btn btn-outline" style="justify-content:center;" onclick="openReceiptNewTab()">🖼️ تصویر نئی ٹیب میں کھولیں</button>
+        <button class="btn btn-danger btn-sm" style="justify-content:center;" onclick="closeModal('receiptModal')">بند کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initial Data
+    const defaultCategories = ["ریال بورڈ", "ڈالر بورڈ", "قاعدہ کتاب", "education"];
+    const defaultItems = [
+      { id: 1, name: "وائٹ بورڈ 1.5x2 (چائنہ پلائی + فارمیکا)", category: "ریال بورڈ", rate: 450 },
+      { id: 2, name: "وائٹ بورڈ 2x3 (چائنہ پلائی + ٹن پٹی)", category: "ریال بورڈ", rate: 850 },
+      { id: 3, name: "وائٹ بورڈ 3x4 (چپ بورڈ + PVC گولا)", category: "ڈالر بورڈ", rate: 1650 },
+      { id: 4, name: "قاعدہ کتاب / CD Qaida (مشترکہ آئٹم)", category: "قاعدہ کتاب", rate: 120 },
+      { id: 5, name: "پری اسکول انگلش ورک بک", category: "education", rate: 180 }
+    ];
+    const defaultParties = [
+      { name: "نقد کسٹمر (Walk-in)", balance: 0 },
+      { name: "Shakeel Traders", balance: 0 },
+      { name: "Bhatti Brothers (بھٹی برادران)", balance: 0 },
+      { name: "Rahim Trader", balance: 0 },
+      { name: "Munir Trader", balance: 0 },
+      { name: "Anjum / Roman Trader", balance: 0 },
+      { name: "AK Trader", balance: 0 },
+      { name: "Jan Variety", balance: 0 },
+      { name: "Sarfraz Stationery", balance: 0 },
+      { name: "Anabia", balance: 0 }
+    ];
+
+    let accounts = JSON.parse(localStorage.getItem("zp_accounts")) || ["zubairpublications@gmail.com"];
+    let currentUser = localStorage.getItem("zp_current_user") || "";
+    let items = JSON.parse(localStorage.getItem("zp_items")) || defaultItems;
+    let parties = JSON.parse(localStorage.getItem("zp_parties")) || defaultParties;
+    let bills = JSON.parse(localStorage.getItem("zp_bills")) || [];
+    let cart = {};
+    let activeCategory = null;
+    let lastReceiptDataUrl = "";
+    let lastReceiptFilename = "receipt.png";
+
+    function saveAll() {
+      localStorage.setItem("zp_accounts", JSON.stringify(accounts));
+      localStorage.setItem("zp_items", JSON.stringify(items));
+      localStorage.setItem("zp_parties", JSON.stringify(parties));
+      localStorage.setItem("zp_bills", JSON.stringify(bills));
+    }
+
+    // Login & Account Picker
+    function initAuth() {
+      if (currentUser) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("activeUserPill").textContent = currentUser.split("@")[0] + " ▾";
+      } else {
+        document.getElementById("loginScreen").style.display = "flex";
+      }
+      renderSavedAccounts();
+    }
+
+    function toggleAccountPicker() {
+      const box = document.getElementById("accountListBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+      renderSavedAccounts();
+    }
+
+    function renderSavedAccounts() {
+      const container = document.getElementById("savedAccountsContainer");
+      container.innerHTML = accounts.map(email => `
+        <div class="account-item" onclick="loginWithEmail('${email}')">
+          <span style="direction:ltr; font-weight:600;">${email}</span>
+          <span style="color:var(--primary); font-size:12px; font-weight:700;">لاگ ان ➔</span>
+        </div>
+      `).join("");
+    }
+
+    function addAndLoginEmail() {
+      const val = document.getElementById("newEmailInput").value.trim().toLowerCase();
+      if (!val || !val.includes("@")) return alert("براہِ کرم درست Gmail ایڈریس لکھیں۔");
+      if (!accounts.includes(val)) accounts.push(val);
+      saveAll();
+      loginWithEmail(val);
+    }
+
+    function loginWithEmail(email) {
+      currentUser = email;
+      localStorage.setItem("zp_current_user", email);
+      initAuth();
+    }
+
+    function logoutUser() {
+      currentUser = "";
+      localStorage.removeItem("zp_current_user");
+      document.getElementById("accountListBox").style.display = "block";
+      initAuth();
+    }
+
+    // Navigation
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (tabId === "tabBill") renderCart();
+      if (tabId === "tabHistory") renderBillsHistory();
+      if (tabId === "tabLedger") renderLedger();
+    }
+
+    // Categories & Items
+    function getAllCategories() {
+      const set = new Set(defaultCategories);
+      items.forEach(i => { if (i.category) set.add(i.category); });
+      return Array.from(set);
+    }
+
+    function showCategories() {
+      activeCategory = null;
+      document.getElementById("categoriesView").style.display = "grid";
+      document.getElementById("categoryItemsView").style.display = "none";
+      document.getElementById("backToCatsBtn").style.display = "none";
+      renderCategories();
+    }
+
+    function renderCategories() {
+      const cats = getAllCategories();
+      const grid = document.getElementById("categoriesView");
+      grid.innerHTML = cats.map(cat => {
+        const count = items.filter(i => i.category === cat).length;
+        return `
+          <div class="cat-card" onclick="openCategory('${cat.replace(/'/g, "\\'")}')">
+            <div class="icon">📁</div>
+            <div class="title">${cat}</div>
+            <div class="count">${count} آئٹمز</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openCategory(cat) {
+      activeCategory = cat;
+      document.getElementById("categoriesView").style.display = "none";
+      document.getElementById("categoryItemsView").style.display = "block";
+      document.getElementById("backToCatsBtn").style.display = "inline-flex";
+      renderCategoryItems();
+    }
+
+    function renderCategoryItems() {
+      const box = document.getElementById("categoryItemsView");
+      const list = items.filter(i => i.category === activeCategory);
+      if (!list.length) {
+        box.innerHTML = `<div class="card">اس کیٹیگری (${activeCategory}) میں ابھی کوئی آئٹم نہیں ہے۔ "+ نیا آئٹم" سے شامل کریں۔</div>`;
+        return;
+      }
+      box.innerHTML = `<h3 style="margin:0 0 10px;">کیٹیگری: ${activeCategory}</h3>` + list.map(item => {
+        const currentQty = cart[item.id] ? cart[item.id] : "";
+        return `
+          <div class="item-card">
+            <div class="item-info">
+              <h4>${item.name}</h4>
+              <div class="rate">Rs. ${item.rate} <button class="btn btn-outline btn-sm" onclick="editItemRate(${item.id})">ریٹ بدلیں</button> <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">حذف</button></div>
+            </div>
+            <div class="qty-box">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <input type="number" class="qty-input" value="${currentQty}" placeholder="" oninput="setDirectQty(${item.id}, this.value)" />
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeQty(id, delta) {
+      const prev = parseInt(cart[id] || 0, 10);
+      const next = Math.max(0, prev + delta);
+      if (next === 0) delete cart[id];
+      else cart[id] = next;
+      updateCartBadge();
+      if (activeCategory) renderCategoryItems();
+    }
+
+    function setDirectQty(id, val) {
+      const num = parseInt(val, 10);
+      if (!val || isNaN(num) || num <= 0) delete cart[id];
+      else cart[id] = num;
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      const count = Object.keys(cart).length;
+      document.getElementById("cartBadge").textContent = count;
+    }
+
+    // Add / Edit / Delete Item
+    function openAddItemModal() {
+      const cats = getAllCategories();
+      const select = document.getElementById("itemCategorySelect");
+      const chips = document.getElementById("categoryChips");
+
+      select.innerHTML = `<option value="">-- تمام کیٹیگریز میں سے منتخب کریں --</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      chips.innerHTML = cats.map(c => `
+        <span class="chip" onclick="selectCategoryChip('${c.replace(/'/g, "\\'")}', this)">${c}</span>
+      `).join("");
+
+      document.getElementById("customCategoryInput").value = "";
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemRate").value = "";
+      document.getElementById("addItemModal").classList.add("open");
+    }
+
+    function selectCategoryChip(cat, el) {
+      document.querySelectorAll("#categoryChips .chip").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+      document.getElementById("itemCategorySelect").value = cat;
+    }
+
+    function syncChipFromSelect() {
+      const val = document.getElementById("itemCategorySelect").value;
+      document.querySelectorAll("#categoryChips .chip").forEach(c => {
+        c.classList.toggle("selected", c.textContent === val);
+      });
+    }
+
+    function saveNewItem() {
+      const customCat = document.getElementById("customCategoryInput").value.trim();
+      const selectedCat = document.getElementById("itemCategorySelect").value;
+      const category = customCat || selectedCat;
+      const name = document.getElementById("newItemName").value.trim();
+      const rate = parseFloat(document.getElementById("newItemRate").value);
+
+      if (!category) return alert("براہِ کرم کوئی کیٹیگری منتخب کریں یا نئی کیٹیگری لکھیں۔");
+      if (!name || isNaN(rate) || rate <= 0) return alert("آئٹم کا نام اور درست ریٹ درج کریں۔");
+
+      items.push({ id: Date.now(), name, category, rate });
+      saveAll();
+      closeModal("addItemModal");
+      if (activeCategory === category) renderCategoryItems();
+      else showCategories();
+    }
+
+    function editItemRate(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const newRate = prompt(`"${item.name}" کا نیا ریٹ درج کریں:`, item.rate);
+      if (newRate !== null && !isNaN(parseFloat(newRate)) && parseFloat(newRate) > 0) {
+        item.rate = parseFloat(newRate);
+        saveAll();
+        renderCategoryItems();
+      }
+    }
+
+    function deleteItem(id) {
+      if (!confirm("کیا آپ واقعی یہ آئٹم حذف کرنا چاہتے ہیں؟")) return;
+      items = items.filter(i => i.id !== id);
+      delete cart[id];
+      saveAll();
+      updateCartBadge();
+      renderCategoryItems();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // Cart & Billing
+    function renderPartySelect() {
+      const sel = document.getElementById("billPartySelect");
+      sel.innerHTML = parties.map(p => `<option value="${p.name}">${p.name}</option>`).join("");
+      sel.onchange = () => {
+        const isBhatti = sel.value.includes("Bhatti");
+        document.getElementById("bhattiRuleNotice").style.display = isBhatti ? "block" : "none";
+      };
+    }
+
+    function renderCart() {
+      renderPartySelect();
+      const tbody = document.getElementById("cartTableBody");
+      let total = 0;
+      const rows = [];
+
+      Object.keys(cart).forEach(idStr => {
+        const id = parseInt(idStr, 10);
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        const qty = cart[id];
+        const sub = qty * item.rate;
+        total += sub;
+        rows.push(`
+          <tr>
+            <td>${item.name}</td>
+            <td style="direction:ltr;">${qty}</td>
+            <td style="direction:ltr;">${item.rate}</td>
+            <td style="direction:ltr; font-weight:700;">${sub}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="removeFromCart(${id})">✕</button></td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">بل میں ابھی کوئی آئٹم شامل نہیں ہے۔</td></tr>`;
+      document.getElementById("cartTotalDisplay").textContent = "Rs. " + total.toLocaleString();
+    }
+
+    function removeFromCart(id) {
+      delete cart[id];
+      updateCartBadge();
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = {};
+      updateCartBadge();
+      renderCart();
+    }
+
+    function saveAndGenerateReceipt() {
+      const cartKeys = Object.keys(cart);
+      if (!cartKeys.length) return alert("براہِ کرم پہلے بل میں آئٹمز شامل کریں۔");
+
+      const party = document.getElementById("billPartySelect").value;
+      const payType = document.getElementById("billPaymentType").value;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("en-GB");
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      let total = 0;
+      const billItems = [];
+      cartKeys.forEach(idStr => {
+        const item = items.find(i => i.id === parseInt(idStr, 10));
+        if (!item) return;
+        const qty = cart[idStr];
+        const amount = qty * item.rate;
+        total += amount;
+        billItems.push({ name: item.name, qty, rate: item.rate, amount });
+      });
+
+      const billObj = {
+        id: "ZP-" + Math.floor(100000 + Math.random() * 900000),
+        date: dateStr,
+        time: timeStr,
+        party,
+        payType,
+        items: billItems,
+        total
+      };
+
+      bills.unshift(billObj);
+
+      if (payType.includes("ادھار")) {
+        const pObj = parties.find(p => p.name === party);
+        if (pObj) pObj.balance += total;
+      }
+
+      saveAll();
+      generateReceiptCanvas(billObj);
+      clearCart();
+    }
+
+    // High-Res PNG Receipt Canvas
+    function generateReceiptCanvas(bill) {
+      const canvas = document.createElement("canvas");
+      const width = 760;
+      const rowHeight = 46;
+      const height = 430 + bill.items.length * rowHeight;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      // Background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      // Header Banner
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(0, 0, width, 125);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("ZUBAIR PUBLICATIONS", width / 2, 52);
+      ctx.font = "18px sans-serif";
+      ctx.fillText("T-1, Gau Shala, Bund Road, Lahore", width / 2, 84);
+      ctx.font = "15px sans-serif";
+      ctx.fillText("All Kinds of Whiteboards & Pre-School Books", width / 2, 110);
+
+      // Bill Meta
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "left";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`Bill #: ${bill.id}`, 30, 165);
+      ctx.fillText(`Party: ${bill.party}`, 30, 195);
+      ctx.textAlign = "right";
+      ctx.fillText(`Date: ${bill.date} ${bill.time}`, width - 30, 165);
+      ctx.fillText(`Mode: ${bill.payType}`, width - 30, 195);
+
+      // Table Header
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(25, 220, width - 50, 42);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 17px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Item Description", 35, 247);
+      ctx.textAlign = "center";
+      ctx.fillText("Qty", 470, 247);
+      ctx.fillText("Rate", 565, 247);
+      ctx.textAlign = "right";
+      ctx.fillText("Amount", width - 35, 247);
+
+      // Rows
+      let y = 292;
+      ctx.font = "16px sans-serif";
+      bill.items.forEach(it => {
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "left";
+        const shortName = it.name.length > 34 ? it.name.slice(0, 34) + "..." : it.name;
+        ctx.fillText(shortName, 35, y);
+        ctx.textAlign = "center";
+        ctx.fillText(String(it.qty), 470, y);
+        ctx.fillText(String(it.rate), 565, y);
+        ctx.textAlign = "right";
+        ctx.fillText(String(it.amount), width - 35, y);
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(25, y + 14);
+        ctx.lineTo(width - 25, y + 14);
+        ctx.stroke();
+        y += rowHeight;
+      });
+
+      // Total Box
+      ctx.fillStyle = "#f0fdfa";
+      ctx.fillRect(25, y + 10, width - 50, 56);
+      ctx.fillStyle = "#115e59";
+      ctx.font = "bold 24px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("GRAND TOTAL:", 40, y + 46);
+      ctx.textAlign = "right";
+      ctx.fillText(`Rs. ${bill.total.toLocaleString()}`, width - 40, y + 46);
+
+      // Footer
+      ctx.fillStyle = "#64748b";
+      ctx.textAlign = "center";
+      ctx.font = "15px sans-serif";
+      ctx.fillText("Thank you for your business! | Zubair Publications Lahore", width / 2, height - 25);
+
+      lastReceiptDataUrl = canvas.toDataURL("image/png");
+      lastReceiptFilename = `${bill.id}_${bill.date.replace(/\//g, "-")}.png`;
+      document.getElementById("receiptImgPreview").src = lastReceiptDataUrl;
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    function downloadReceiptPNG() {
+      const a = document.createElement("a");
+      a.href = lastReceiptDataUrl;
+      a.download = lastReceiptFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function shareReceiptPNG() {
+      try {
+        const res = await fetch(lastReceiptDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], lastReceiptFilename, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Zubair Publications Receipt",
+            files: [file]
+          });
+        } else {
+          downloadReceiptPNG();
+        }
+      } catch (e) {
+        downloadReceiptPNG();
+      }
+    }
+
+    function openReceiptNewTab() {
+      const win = window.open();
+      if (win) {
+        win.document.write(`<img src="${lastReceiptDataUrl}" style="max-width:100%;height:auto;" />`);
+      } else {
+        alert("براہِ کرم تصویر پر انگلی دبا کر رکھیں (Long-Press) اور Save Image دبائیں۔");
+      }
+    }
+
+    // Saved Bills (Date-wise)
+    function renderBillsHistory() {
+      const container = document.getElementById("savedBillsContainer");
+      if (!bills.length) {
+        container.innerHTML = `<p style="color:var(--muted);">ابھی تک کوئی بل محفوظ نہیں ہوا۔</p>`;
+        return;
+      }
+      const grouped = {};
+      bills.forEach(b => {
+        if (!grouped[b.date]) grouped[b.date] = [];
+        grouped[b.date].push(b);
+      });
+
+      container.innerHTML = Object.keys(grouped).map(date => `
+        <div style="margin-bottom:14px;">
+          <div style="background:#e2e8f0; padding:6px 10px; border-radius:8px; font-weight:800; font-size:13px; margin-bottom:8px;">
+            📅 تاریخ: ${date} (${grouped[date].length} بلز)
+          </div>
+          ${grouped[date].map((b, idx) => `
+            <div class="item-card">
+              <div>
+                <strong>${b.party}</strong> <small style="color:var(--muted);">(${b.id})</small>
+                <div style="font-size:12px; color:var(--primary); font-weight:700;">Rs. ${b.total.toLocaleString()} • ${b.payType}</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick='generateReceiptCanvas(${JSON.stringify(b)})'>PNG رسید</button>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    // Party Ledger
+    function addNewParty() {
+      const name = document.getElementById("newPartyName").value.trim();
+      if (!name) return;
+      if (!parties.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        parties.push({ name, balance: 0 });
+        saveAll();
+      }
+      document.getElementById("newPartyName").value = "";
+      renderLedger();
+    }
+
+    function recordRecovery(index) {
+      const p = parties[index];
+      const amt = prompt(`${p.name} سے وصول شدہ رقم (Recovery) درج کریں:`, "");
+      if (amt !== null && !isNaN(parseFloat(amt)) && parseFloat(amt) > 0) {
+        p.balance = Math.max(0, p.balance - parseFloat(amt));
+        saveAll();
+        renderLedger();
+      }
+    }
+
+    function renderLedger() {
+      const box = document.getElementById("ledgerContainer");
+      box.innerHTML = parties.map((p, idx) => `
+        <div class="item-card">
+          <div>
+            <strong>${p.name}</strong>
+            <div style="font-size:13px; color:${p.balance > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">
+              بقایا کھاتہ: Rs. ${p.balance.toLocaleString()}
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="recordRecovery(${idx})">وصولی (Recovery)</button>
+        </div>
+      `).join("");
+    }
+
+    // Boot
+    initAuth();
+    showCategories();
+    renderPartySelect();
+  </script>
+</body>
+</html>
